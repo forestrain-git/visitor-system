@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>智慧访客 - 访客预约系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+        }
+        .page { display: none; }
+        .page.active { display: block; }
+        
+        /* 首页 */
+        .home-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 60px 20px 100px;
+            text-align: center;
+            color: white;
+            border-radius: 0 0 30px 30px;
+        }
+        .logo-large { font-size: 80px; margin-bottom: 20px; }
+        .home-header h1 { font-size: 28px; margin-bottom: 8px; }
+        .home-header p { font-size: 14px; opacity: 0.9; }
+        
+        .role-cards {
+            padding: 20px;
+            margin-top: -60px;
+        }
+        .role-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .role-card:hover { transform: translateY(-2px); }
+        .role-card:active { transform: scale(0.98); }
+        .role-icon {
+            font-size: 40px;
+            margin-right: 20px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .role-title { font-size: 18px; font-weight: 600; color: #333; margin-bottom: 4px; }
+        .role-desc { font-size: 14px; color: #999; }
+        
+        .home-footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+            font-size: 12px;
+        }
+        
+        /* 表单页 */
+        .page-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            color: white;
+        }
+        .back-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            padding-right: 10px;
+            cursor: pointer;
+        }
+        .page-header h2 {
+            flex: 1;
+            font-size: 18px;
+            text-align: center;
+            margin-right: 34px;
+        }
+        
+        .form-container { padding: 20px; }
+        .form-section {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+        .form-section h3 {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .form-group { margin-bottom: 20px; }
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        .form-group .required { color: #ff4d4f; }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        @media (max-width: 375px) {
+            .form-row { grid-template-columns: 1fr; }
+        }
+        
+        .agreement {
+            margin: 20px 0;
+            font-size: 14px;
+            color: #666;
+        }
+        .agreement input { margin-right: 8px; }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .submit-btn:hover { opacity: 0.9; }
+        
+        /* 成功页 */
+        .success-content {
+            padding: 60px 30px;
+            text-align: center;
+        }
+        .success-icon { font-size: 80px; margin-bottom: 20px; }
+        .success-content h2 { font-size: 24px; color: #333; margin-bottom: 12px; }
+        .success-text { color: #666; margin-bottom: 8px; }
+        .success-hint { color: #999; font-size: 14px; margin-bottom: 40px; }
+        
+        .application-info {
+            background: #f8f8f8;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 40px;
+            text-align: left;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .info-row:last-child { border-bottom: none; }
+        .info-row .label { color: #999; font-size: 14px; }
+        .info-row .value { color: #333; font-size: 14px; font-weight: 500; }
+        .status-pending { color: #faad14; }
+        
+        .primary-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        
+        /* 审批页 */
+        .tabs {
+            display: flex;
+            background: white;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+            cursor: pointer;
+        }
+        .tab.active {
+            color: #667eea;
+            font-weight: 500;
+            border-bottom: 3px solid #667eea;
+        }
+        .badge {
+            background: #ff4d4f;
+            color: white;
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: 4px;
+        }
+        
+        .application-list { padding: 16px; }
+        .application-item {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .app-name { font-size: 16px; font-weight: 600; color: #333; }
+        .app-status {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+        .app-status.pending { background: #fff7e6; color: #faad14; }
+        .app-status.approved { background: #f6ffed; color: #52c41a; }
+        .app-status.rejected { background: #fff1f0; color: #ff4d4f; }
+        .app-info { font-size: 13px; color: #666; line-height: 1.8; }
+        .app-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+        }
+        .app-actions .btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .btn-approve { background: #52c41a; color: white; }
+        .btn-reject { background: #ff4d4f; color: white; }
+        .btn-view {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        /* 邀请函 */
+        .invitation-card {
+            margin: 20px;
+            padding: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 16px;
+            color: white;
+            text-align: center;
+        }
+        .invitation-title { font-size: 24px; font-weight: 600; margin-bottom: 6px; }
+        .invitation-subtitle { font-size: 13px; opacity: 0.9; margin-bottom: 24px; }
+        .invitation-content {
+            background: rgba(255,255,255,0.15);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        .invitation-visitor { font-size: 26px; font-weight: 600; margin-bottom: 16px; }
+        .invitation-detail { font-size: 14px; line-height: 2; opacity: 0.95; }
+        .invitation-qr {
+            width: 140px;
+            height: 140px;
+            background: white;
+            margin: 0 auto 16px;
+            border-radius: 8px;
+            padding: 10px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: monospace;
+            font-size: 14px;
+            word-break: break-all;
+        }
+        .invitation-code-text { font-size: 12px; opacity: 0.8; }
+        .invitation-footer { font-size: 11px; opacity: 0.7; line-height: 1.6; margin-top: 16px; }
+        
+        .invitation-actions {
+            padding: 0 20px 40px;
+            display: flex;
+            gap: 12px;
+        }
+        .invitation-actions button { flex: 1; padding: 14px; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; }
+        .invitation-actions .primary-btn { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .invitation-actions .secondary-btn { background: #f0f0f0; color: #333; }
+        
+        /* 验证页 */
+        .verify-container { padding: 20px; }
+        .verify-tabs {
+            display: flex;
+            background: white;
+            border-radius: 8px;
+            padding: 4px;
+            margin-bottom: 20px;
+        }
+        .verify-tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .verify-tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .verify-mode {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .verify-input-group {
+            display: flex;
+            gap: 10px;
+        }
+        .verify-input-group input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            text-align: center;
+        }
+        .verify-btn {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        
+        .scan-area {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        .scan-icon { font-size: 60px; margin-bottom: 16px; }
+        .scan-area p { color: #333; font-size: 16px; margin-bottom: 8px; }
+        .scan-area .hint { color: #999; font-size: 13px; margin-bottom: 20px; }
+        .scan-area input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        
+        .verify-result {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+        }
+        .verify-result-icon { font-size: 60px; margin-bottom: 16px; }
+        .verify-result-title { font-size: 20px; font-weight: 600; margin-bottom: 20px; }
+        .verify-result.success .verify-result-title { color: #52c41a; }
+        .verify-result.error .verify-result-title { color: #ff4d4f; }
+        .verify-result.expired .verify-result-title { color: #faad14; }
+        .verify-result-info {
+            text-align: left;
+            background: #f8f8f8;
+            border-radius: 8px;
+            padding: 20px;
+        }
+        .verify-result-row {
+            display: flex;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .verify-result-row:last-child { border-bottom: none; }
+        .verify-result-label { color: #999; min-width: 80px; }
+        .verify-result-value { flex: 1; color: #333; font-weight: 500; }
+        .verify-status-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-top: 20px;
+        }
+        .verify-status-badge.success { background: #f6ffed; color: #52c41a; border: 1px solid #b7eb8f; }
+        .verify-status-badge.error { background: #fff1f0; color: #ff4d4f; border: 1px solid #ffa39e; }
+        
+        /* 空状态 */
+        .empty-state { text-align: center; padding: 60px 20px; color: #999; }
+        .empty-icon { font-size: 60px; margin-bottom: 16px; }
+        
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            z-index: 2000;
+            display: none;
+        }
+        .toast.show { display: block; }
+    </style>
+</head>
+<body>
+    <!-- 首页 -->
+    <div id="homePage" class="page active">
+        <div class="home-header">
+            <div class="logo-large">🏢</div>
+            <h1>智慧访客</h1>
+            <p>安全 · 便捷 · 高效</p>
+        </div>
+        
+        <div class="role-cards">
+            <div class="role-card" onclick="showPage('visitorApply')">
+                <div class="role-icon">📝</div>
+                <div>
+                    <div class="role-title">我是访客</div>
+                    <div class="role-desc">预约拜访申请</div>
+                </div>
+            </div>
+            
+            <div class="role-card" onclick="showPage('hostLogin')">
+                <div class="role-icon">👔</div>
+                <div>
+                    <div class="role-title">我是员工</div>
+                    <div class="role-desc">审批访客申请</div>
+                </div>
+            </div>
+            
+            <div class="role-card" onclick="showPage('guardVerify')">
+                <div class="role-icon">🛡️</div>
+                <div>
+                    <div class="role-title">我是门卫</div>
+                    <div class="role-desc">验证访客身份</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="home-footer">
+            <p>© 2026 智慧访客系统</p>
+        </div>
+    </div>
+
+    <!-- 访客申请页 -->
+    <div id="visitorApply" class="page">
+        <div class="page-header">
+            <button class="back-btn" onclick="showPage('homePage')">←</button>
+            <h2>访客预约</h2>
+        </div>
+        
+        <div class="form-container">
+            <div class="form-section">
+                <h3>👤 个人信息</h3>
+                
+                <div class="form-group">
+                    <label>真实姓名 <span class="required">*</span></label>
+                    <input type="text" id="vName" placeholder="请输入您的真实姓名" maxlength="20">
+                </div>
+                
+                <div class="form-group">
+                    <label>手机号码 <span class="required">*</span></label>
+                    <input type="tel" id="vPhone" placeholder="请输入11位手机号" maxlength="11">
+                </div>
+                
+                <div class="form-group">
+                    <label>身份证号 <span class="required">*</span></label>
+                    <input type="text" id="vIdCard" placeholder="请输入18位身份证号" maxlength="18">
+                </div>
+                
+                <div class="form-group">
+                    <label>所在单位</label>
+                    <input type="text" id="vCompany" placeholder="请输入您的单位名称">
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <h3>📋 拜访信息</h3>
+                
+                <div class="form-group">
+                    <label>拜访对象 <span class="required">*</span></label>
+                    <select id="vHost">
+                        <option value="">请选择拜访对象</option>
+                        <option value="张三">张三 - 技术部经理</option>
+                        <option value="李四">李四 - 行政部经理</option>
+                        <option value="王五">王五 - 财务部经理</option>
+                        <option value="赵六">赵六 - 市场部经理</option>
+                        <option value="孙七">孙七 - 人事部经理</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>拜访事由 <span class="required">*</span></label>
+                    <textarea id="vReason" rows="3" placeholder="请简要说明拜访事由"></textarea>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>拜访日期 <span class="required">*</span></label>
+                        <input type="date" id="vDate">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>到访时间 <span class="required">*</span></label>
+                        <select id="vTime">
+                            <option value="09:00">09:00</option>
+                            <option value="10:00">10:00</option>
+                            <option value="11:00">11:00</option>
+                            <option value="14:00">14:00</option>
+                            <option value="15:00">15:00</option>
+                            <option value="16:00">16:00</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="agreement">
+                <label>
+                    <input type="checkbox" id="vAgreement">
+                    我已阅读并同意《访客须知》
+                </label>
+            </div>
+            
+            <button class="submit-btn" onclick="submitApplication()">提交申请</button>
+        </div>
+    </div>
+
+    <!-- 申请成功页 -->
+    <div id="applySuccess" class="page">
+        <div class="success-content">
+            <div class="success-icon">✅</div>
+            <h2>申请提交成功</h2>
+            <p class="success-text">请等待被拜访人审批</p>
+            <p class="success-hint">审批结果将通过短信通知您</p>
+            
+            <div class="application-info">
+                <div class="info-row">
+                    <span class="label">申请编号</span>
+                    <span class="value" id="successAppId">-</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">当前状态</span>
+                    <span class="value status-pending">待审批</span>
+                </div>
+            </div>
+            
+            <button class="primary-btn" onclick="showPage('homePage')">返回首页</button>
+        </div>
+    </div>
+
+    <!-- 员工登录页 -->
+    <div id="hostLogin" class="page">
+        <div class="page-header">
+            <button class="back-btn" onclick="showPage('homePage')">←</button>
+            <h2>员工登录</h2>
+        </div>
+        
+        <div class="form-container">
+            <div class="form-section">
+                <div class="form-group">
+                    <label>员工姓名</label>
+                    <select id="hostName">
+                        <option value="">请选择</option>
+                        <option value="张三">张三 - 技术部经理</option>
+                        <option value="李四">李四 - 行政部经理</option>
+                        <option value="王五">王五 - 财务部经理</option>
+                        <option value="赵六">赵六 - 市场部经理</option>
+                        <option value="孙七">孙七 - 人事部经理</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>登录密码</label>
+                    <input type="password" id="hostPassword" placeholder="请输入密码" value="123456">
+                    <p style="color: #999; font-size: 12px; margin-top: 6px;">默认密码：123456</p>
+                </div>
+                
+                <button class="submit-btn" onclick="hostLogin()">登录</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 员工审批页 -->
+    <div id="hostDashboard" class="page">
+        <div class="page-header">
+            <button class="back-btn" onclick="hostLogout()">←</button>
+            <h2>访客审批</h2>
+            <span id="currentHostName" style="font-size: 14px;"></span>
+        </div>
+        
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('pending')">
+                待审批 <span class="badge" id="pendingCount">0</span>
+            </div>
+            <div class="tab" onclick="switchTab('approved')">已通过</div>
+            <div class="tab" onclick="switchTab('rejected')">已拒绝</div>
+        </div>
+        
+        <div id="applicationList" class="application-list">
+            <div class="empty-state">
+                <div class="empty-icon">📭</div>
+                <p>暂无申请</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 邀请函页 -->
+    <div id="invitationPage" class="page">
+        <div class="page-header">
+            <button class="back-btn" onclick="closeInvitation()">←</button>
+            <h2>电子邀请函</h2>
+        </div>
+        
+        <div id="invitationCard"></div>
+        
+        <div class="invitation-actions">
+            <button class="primary-btn" onclick="alert('请截图保存')">📤 分享给访客</button>
+            <button class="secondary-btn" onclick="window.print()">🖨️ 打印保存</button>
+        </div>
+    </div>
+
+    <!-- 门卫验证页 -->
+    <div id="guardVerify" class="page">
+        <div class="page-header">
+            <button class="back-btn" onclick="showPage('homePage')">←</button>
+            <h2>访客验证</h2>
+        </div>
+        
+        <div class="verify-container">
+            <div class="verify-tabs">
+                <div class="verify-tab active" onclick="switchVerifyMode('code')">邀请码</div>
+                <div class="verify-tab" onclick="switchVerifyMode('phone')">手机号</div>
+                <div class="verify-tab" onclick="switchVerifyMode('scan')">扫码</div>
+            </div>
+            
+            <!-- 邀请码验证 -->
+            <div id="verifyByCode" class="verify-mode">
+                <div class="verify-input-group">
+                    <input type="text" id="verifyCodeInput" placeholder="请输入6位邀请码" maxlength="6">
+                    <button class="verify-btn" onclick="verifyByCode()">验证</button>
+                </div>
+            </div>
+            
+            <!-- 手机号验证 -->
+            <div id="verifyByPhone" class="verify-mode" style="display:none">
+                <div class="verify-input-group">
+                    <input type="tel" id="verifyPhoneInput" placeholder="请输入访客手机号" maxlength="11">
+                    <button class="verify-btn" onclick="verifyByPhone()">验证</button>
+                </div>
+            </div>
+            
+            <!-- 扫码验证 -->
+            <div id="verifyByScan" class="verify-mode" style="display:none">
+                <div class="scan-area">
+                    <div class="scan-icon">📷</div>
+                    <p>请将访客二维码放入框内</p>
+                    <p class="hint">（演示模式：输入邀请码即可）</p>
+                    <input type="text" id="scanInput" placeholder="输入邀请码模拟扫码">
+                    <button class="verify-btn" onclick="verifyByScan()">模拟扫码</button>
+                </div>
+            </div>
+            
+            <!-- 验证结果 -->
+            <div id="verifyResult" style="display:none"></div>
+        </div>
+    </div>
+
+    <!-- Toast 提示 -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+// 数据存储
+let applications = JSON.parse(localStorage.getItem('visitor_apps') || '[]');
+let currentHost = null;
+
+// 页面切换
+function showPage(pageId) {
+    document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+    document.getElementById(pageId).classList.add('active');
+    window.scrollTo(0, 0);
+}
+
+// 显示提示
+function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+// 生成邀请码
+function generateCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = '';
+    for (let i = 0; i < 6; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return code;
+}
+
+// 生成申请ID
+function generateAppId() {
+    return 'V' + Date.now().toString(36).toUpperCase();
+}
+
+// 提交申请
+function submitApplication() {
+    const name = document.getElementById('vName').value.trim();
+    const phone = document.getElementById('vPhone').value.trim();
+    const idCard = document.getElementById('vIdCard').value.trim();
+    const company = document.getElementById('vCompany').value.trim();
+    const host = document.getElementById('vHost').value;
+    const reason = document.getElementById('vReason').value.trim();
+    const date = document.getElementById('vDate').value;
+    const time = document.getElementById('vTime').value;
+    const agreement = document.getElementById('vAgreement').checked;
+
+    if (!name) { showToast('请输入姓名'); return; }
+    if (!/^1[3-9]\d{9}$/.test(phone)) { showToast('请输入正确的手机号'); return; }
+    if (!/^\d{17}[\dXx]$/.test(idCard)) { showToast('请输入正确的身份证号'); return; }
+    if (!host) { showToast('请选择拜访对象'); return; }
+    if (!reason) { showToast('请输入拜访事由'); return; }
+    if (!date) { showToast('请选择拜访日期'); return; }
+    if (!agreement) { showToast('请同意访客须知'); return; }
+
+    const app = {
+        id: generateAppId(),
+        name, phone,
+        idCard: idCard.substring(0, 4) + '****' + idCard.substring(14),
+        company: company || '个人',
+        host, reason, date, time,
+        status: 'pending',
+        code: generateCode(),
+        createTime: new Date().toISOString()
+    };
+
+    applications.push(app);
+    localStorage.setItem('visitor_apps', JSON.stringify(applications));
+
+    document.getElementById('successAppId').textContent = app.id;
+    showPage('applySuccess');
+}
+
+// 员工登录
+function hostLogin() {
+    const hostName = document.getElementById('hostName').value;
+    const password = document.getElementById('hostPassword').value;
+
+    if (!hostName) { showToast('请选择员工'); return; }
+    if (password !== '123456') { showToast('密码错误'); return; }
+
+    currentHost = hostName;
+    document.getElementById('currentHostName').textContent = hostName;
+    loadApplications('pending');
+    showPage('hostDashboard');
+}
+
+// 员工登出
+function hostLogout() {
+    currentHost = null;
+    showPage('homePage');
+}
+
+// 切换Tab
+function switchTab(status) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    event.target.classList.add('active');
+    loadApplications(status);
+}
+
+// 加载申请列表
+function loadApplications(status) {
+    const list = document.getElementById('applicationList');
+    let apps = applications.filter(a => {
+        if (status === 'pending') return a.status === 'pending' && a.host === currentHost;
+        return a.status === status;
+    });
+    apps.sort((a, b) => new Date(b.createTime) - new Date(a.createTime));
+
+    // 更新待审批数量
+    const pendingCount = applications.filter(a => a.status === 'pending' && a.host === currentHost).length;
+    document.getElementById('pendingCount').textContent = pendingCount;
+
+    if (apps.length === 0) {
+        list.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><p>暂无申请</p></div>';
+        return;
+    }
+
+    list.innerHTML = apps.map(app => `
+        <div class="application-item">
+            <div class="app-header">
+                <span class="app-name">${app.name} - 拜访${app.host}</span>
+                <span class="app-status ${app.status}">${getStatusText(app.status)}</span>
+            </div>
+            <div class="app-info">
+                📱 ${app.phone}<br>
+                🏢 ${app.company}<br>
+                📅 ${app.date} ${app.time}<br>
+                📝 ${app.reason}
+            </div>
+            ${getActions(app)}
+        </div>
+    `).join('');
+}
+
+function getStatusText(s) {
+    return { pending: '待审批', approved: '已通过', rejected: '已拒绝' }[s] || s;
+}
+
+function getActions(app) {
+    if (app.status === 'pending') {
+        return `<div class="app-actions">
+            <button class="btn btn-approve" onclick="approveApp('${app.id}')">✓ 同意</button>
+            <button class="btn btn-reject" onclick="rejectApp('${app.id}')">✗ 拒绝</button>
+        </div>`;
+    } else if (app.status === 'approved') {
+        return `<div class="app-actions">
+            <button class="btn btn-view" onclick="viewInvitation('${app.id}')">查看邀请函</button>
+        </div>`;
+    }
+    return '';
+}
+
+// 同意申请
+function approveApp(id) {
+    const app = applications.find(a => a.id === id);
+    if (app) {
+        app.status = 'approved';
+        app.approvedTime = new Date().toISOString();
+        localStorage.setItem('visitor_apps', JSON.stringify(applications));
+        showToast('已同意');
+        loadApplications('pending');
+        setTimeout(() => viewInvitation(id), 300);
+    }
+}
+
+// 拒绝申请
+function rejectApp(id) {
+    if (!confirm('确定拒绝此申请？')) return;
+    const app = applications.find(a => a.id === id);
+    if (app) {
+        app.status = 'rejected';
+        app.rejectedTime = new Date().toISOString();
+        localStorage.setItem('visitor_apps', JSON.stringify(applications));
+        showToast('已拒绝');
+        loadApplications('pending');
+    }
+}
+
+// 查看邀请函
+function viewInvitation(id) {
+    const app = applications.find(a => a.id === id);
+    if (!app) return;
+
+    document.getElementById('invitationCard').innerHTML = `
+        <div class="invitation-card">
+            <div class="invitation-title">🏢 访客邀请函</div>
+            <div class="invitation-subtitle">凭此函可进入办公区域</div>
+            <div class="invitation-content">
+                <div class="invitation-visitor">${app.name}</div>
+                <div class="invitation-detail">
+                    单位：${app.company}<br>
+                    拜访对象：${app.host}<br>
+                    拜访事由：${app.reason}<br>
+                    预约时间：${app.date} ${app.time}
+                </div>
+            </div>
+            <div class="invitation-qr">${app.code}</div>
+            <div class="invitation-code-text">邀请码：${app.code}</div>
+            <div class="invitation-footer">
+                有效期：${app.date} 当天有效<br>
+                审批时间：${formatTime(app.approvedTime)}
+            </div>
+        </div>
+    `;
+    showPage('invitationPage');
+}
+
+function closeInvitation() {
+    showPage('hostDashboard');
+}
+
+function formatTime(t) {
+    if (!t) return '-';
+    const d = new Date(t);
+    return d.toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+}
+
+// 切换验证模式
+function switchVerifyMode(mode) {
+    document.querySelectorAll('.verify-tab').forEach(t => t.classList.remove('active'));
+    event.target.classList.add('active');
+
+    document.getElementById('verifyByCode').style.display = mode === 'code' ? 'block' : 'none';
+    document.getElementById('verifyByPhone').style.display = mode === 'phone' ? 'block' : 'none';
+    document.getElementById('verifyByScan').style.display = mode === 'scan' ? 'block' : 'none';
+    document.getElementById('verifyResult').style.display = 'none';
+}
+
+// 验证
+function verifyByCode() {
+    const code = document.getElementById('verifyCodeInput').value.trim().toUpperCase();
+    if (!code) { showToast('请输入邀请码'); return; }
+    doVerify('code', code);
+}
+
+function verifyByPhone() {
+    const phone = document.getElementById('verifyPhoneInput').value.trim();
+    if (!phone) { showToast('请输入手机号'); return; }
+    doVerify('phone', phone);
+}
+
+function verifyByScan() {
+    const code = document.getElementById('scanInput').value.trim().toUpperCase();
+    if (!code) { showToast('请输入邀请码'); return; }
+    doVerify('code', code);
+}
+
+function doVerify(type, value) {
+    const resultDiv = document.getElementById('verifyResult');
+    resultDiv.style.display = 'none';
+
+    let app = null;
+    if (type === 'code') {
+        app = applications.find(a => a.code === value && a.status === 'approved');
+    } else {
+        app = applications.find(a => a.phone === value && a.status === 'approved');
+    }
+
+    if (!app) {
+        resultDiv.innerHTML = `
+            <div class="verify-result error">
+                <div class="verify-result-icon">❌</div>
+                <div class="verify-result-title">验证失败</div>
+                <p style="color: #666;">未找到有效的邀请函</p>
+            </div>`;
+        resultDiv.style.display = 'block';
+        return;
+    }
+
+    const today = new Date().toISOString().split('T')[0];
+    if (app.date !== today) {
+        resultDiv.innerHTML = `
+            <div class="verify-result expired">
+                <div class="verify-result-icon">⏰</div>
+                <div class="verify-result-title">邀请函已过期</div>
+                <div class="verify-result-info">
+                    <div class="verify-result-row"><span class="verify-result-label">访客</span><span class="verify-result-value">${app.name}</span></div>
+                    <div class="verify-result-row"><span class="verify-result-label">有效期</span><span class="verify-result-value">${app.date}</span></div>
+                </div>
+                <div class="verify-status-badge error">⛔ 已过期</div>
+            </div>`;
+        resultDiv.style.display = 'block';
+        return;
+    }
+
+    resultDiv.innerHTML = `
+        <div class="verify-result success">
+            <div class="verify-result-icon">✅</div>
+            <div class="verify-result-title">验证通过</div>
+            <div class="verify-result-info">
+                <div class="verify-result-row"><span class="verify-result-label">访客姓名</span><span class="verify-result-value">${app.name}</span></div>
+                <div class="verify-result-row"><span class="verify-result-label">身份证号</span><span class="verify-result-value">${app.idCard}</span></div>
+                <div class="verify-result-row"><span class="verify-result-label">所在单位</span><span class="verify-result-value">${app.company}</span></div>
+                <div class="verify-result-row"><span class="verify-result-label">拜访对象</span><span class="verify-result-value">${app.host}</span></div>
+                <div class="verify-result-row"><span class="verify-result-label">拜访事由</span><span class="verify-result-value">${app.reason}</span></div>
+                <div class="verify-result-row"><span class="verify-result-label">预约时间</span><span class="verify-result-value">${app.date} ${app.time}</span></div>
+            </div>
+            <div class="verify-status-badge success">✓ 允许入内</div>
+        </div>`;
+    resultDiv.style.display = 'block';
+}
+
+// 初始化日期
+document.addEventListener('DOMContentLoaded', () => {
+    const today = new Date().toISOString().split('T')[0];
+    const dateInput = document.getElementById('vDate');
+    if (dateInput) {
+        dateInput.setAttribute('min', today);
+        dateInput.value = today;
+    }
+});
+    </script>
+</body>
+</html>
